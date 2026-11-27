@@ -188,33 +188,34 @@
     <div class="max-w-[1520px] mx-auto flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
 
       <!-- Left: Official White & Royal Blue CRESTRON Logo + Studio Heading -->
-      <div class="flex items-center gap-3 sm:gap-4 min-w-0 shrink">
-        <div class="bg-white px-3 sm:px-4 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
-          <img src="logo.png" alt="CRESTRON Logo" class="h-10 sm:h-12 w-auto object-contain"
+      <div class="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
+        <div class="bg-white px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
+          <img src="logo.png" alt="CRESTRON Logo" class="h-8 sm:h-12 w-auto object-contain"
             onerror="this.onerror=null; this.src='https://placehold.co/220x48/ffffff/0b6bb5?text=CRESTRON';" />
         </div>
 
         <div class="hidden md:block h-10 w-px bg-slate-200 shrink-0"></div>
 
-        <div class="hidden sm:block min-w-0">
-          <h1 class="font-extrabold tracking-tight text-xs sm:text-sm lg:text-base text-slate-900 truncate">
+        <div class="min-w-0">
+          <h1 class="hidden sm:block font-extrabold tracking-tight text-xs sm:text-sm lg:text-base text-slate-900 truncate">
             CRESTRON <span class="text-[#0d6eb8]">KEYPAD ENGRAVING STUDIO</span>
           </h1>
-          <p class="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-amber-600 truncate mt-0.5">
+          <p class="text-[9px] sm:text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-amber-600 truncate">
             By A Plus Automation
           </p>
         </div>
       </div>
 
       <!-- Right: Schedule Counter & Export Trigger -->
-      <div class="flex flex-nowrap items-center gap-2 sm:gap-3 shrink-0">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-100 border border-slate-200 text-slate-700 whitespace-nowrap">
+      <div class="flex flex-nowrap items-center gap-1.5 sm:gap-3 shrink-0">
+        <span class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-slate-100 border border-slate-200 text-slate-700 whitespace-nowrap">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Schedule: {{ savedBoards.length }} ({{ getTotalSavedQty() }} Qty)
+          <span class="hidden xs:inline sm:inline">Schedule:</span> {{ savedBoards.length }} ({{ getTotalSavedQty() }})
         </span>
         <button type="button" ng-click="openConfirmationModal()"
-          class="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0d6eb8] hover:bg-[#095694] text-white shadow-md shadow-sky-900/15 whitespace-nowrap transition cursor-pointer">
-          Review &amp; Export PDF ✓
+          class="px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-bold bg-[#0d6eb8] hover:bg-[#095694] text-white shadow-md shadow-sky-900/15 whitespace-nowrap transition cursor-pointer">
+          <span class="hidden sm:inline">Review &amp; Export PDF ✓</span>
+          <span class="sm:hidden">Export PDF ✓</span>
         </button>
       </div>
     </div>
@@ -226,8 +227,7 @@
        CENTER (5 COLS): ARCHITECTURAL WALL-MOUNTED KEYPAD STAGE
        RIGHT (4 COLS): ACTIVE BUTTON INSPECTOR & ICON/TEXT PALETTE
        ====================================================================== -->
-  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-5">
-
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-20 lg:py-6 flex flex-col gap-5">
     <!-- Validation Alert Banner -->
     <div ng-show="validationWarning" class="rounded-2xl p-3.5 bg-rose-50 border border-rose-300 text-rose-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 shadow-sm">
       <span>⚠ {{ validationWarning }}</span>
@@ -336,14 +336,14 @@
           </div>
 
           <!-- Blueprint Grid Keypad Canvas -->
-          <div class="architectural-stage-bg p-6 sm:p-8 flex flex-col items-center justify-center min-h-[450px]">
+          <div id="crestronKeypadStage" class="architectural-stage-bg p-4 sm:p-8 flex flex-col items-center justify-center min-h-[380px] sm:min-h-[450px]">
 
             <!-- ==============================================================
                  MODEL 1: HZ2-KPCN-W (Horizon® 2 — Wide Bezel + 5 Stacked Bars + Center Pinhole Dot LED)
                  ============================================================== -->
             <div ng-if="selectedModelKey === 'HZ2-KPCN-W'"
               ng-class="'crestron-chassis-' + selectedFinish"
-              class="w-[260px] sm:w-[296px] h-[410px] sm:h-[455px] rounded-[4px] flex items-center justify-center p-6 transition-all duration-300">
+              class="w-[248px] sm:w-[296px] h-[390px] sm:h-[455px] rounded-[4px] flex items-center justify-center p-5 sm:p-6 transition-all duration-300">
 
               <!-- Recessed Central Cutout Well -->
               <div ng-class="isLightFinish() ? 'crestron-well-light' : 'crestron-well-dark'"
@@ -379,7 +379,7 @@
                  ============================================================== -->
             <div ng-if="selectedModelKey === 'CM2'"
               ng-class="'crestron-chassis-' + selectedFinish"
-              class="w-[260px] sm:w-[296px] h-[410px] sm:h-[455px] rounded-[12px] flex items-center justify-center p-6 transition-all duration-300">
+              class="w-[248px] sm:w-[296px] h-[390px] sm:h-[455px] rounded-[12px] flex items-center justify-center p-5 sm:p-6 transition-all duration-300">
 
               <!-- Recessed Rounded Central Cutout Well -->
               <div ng-class="isLightFinish() ? 'crestron-well-light' : 'crestron-well-dark'"
@@ -426,7 +426,7 @@
                  ============================================================== -->
             <div ng-if="selectedModelKey === 'CM2-6COL'"
               ng-class="'crestron-chassis-' + selectedFinish"
-              class="w-[310px] sm:w-[355px] h-[175px] sm:h-[195px] rounded-[6px] p-1.5 flex items-stretch gap-[2px] transition-all duration-300">
+              class="w-full max-w-[355px] h-[170px] sm:h-[195px] rounded-[6px] p-1.5 flex items-stretch gap-[2px] transition-all duration-300">
 
               <div ng-repeat="slot in slots track by $index" ng-click="selectButtonSlot($index)"
                 ng-class="[
@@ -461,9 +461,12 @@
               </div>
             </div>
 
-            <span class="mt-4 px-3 py-1 rounded-full bg-white/90 border border-slate-300 text-[11px] font-mono font-semibold text-slate-700 shadow-sm">
+            <span class="mt-4 px-3 py-1 rounded-full bg-white/90 border border-slate-300 text-[10px] sm:text-[11px] font-mono font-semibold text-slate-700 shadow-sm text-center">
               {{ getSelectedModelObj().dimensions }} • Click any button to test LED
             </span>
+            <p class="mt-2 px-3 py-1 rounded-xl bg-amber-50/95 border border-amber-300/80 text-[11px] sm:text-xs font-semibold text-amber-900 text-center shadow-sm">
+              <span class="font-extrabold text-amber-700">NOTE:</span> Feedback color can customized during installation.
+            </p>
           </div>
 
           <!-- Room Assignment & Add to Schedule Footer -->
@@ -503,7 +506,7 @@
       <!-- ====================================================================
            COLUMN 3 (RIGHT - 4 COLS): TEXT-ONLY ENGRAVING STUDIO & ONE-CLICK PRESETS
            ==================================================================== -->
-      <section class="lg:col-span-4 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-3.5">
+      <section id="crestronTextStudio" class="lg:col-span-4 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-3.5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0d6eb8]">04. Text Engraving Studio</span>
@@ -629,6 +632,23 @@
       </div>
     </section>
   </main>
+
+  <!-- MOBILE QUICK-JUMP & ACTIVE BUTTON BAR (< 1024px) -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+    <button type="button" onclick="document.getElementById('crestronKeypadStage').scrollIntoView({behavior:'smooth', block:'center'})"
+      class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 shrink-0 cursor-pointer">
+      ↑ Keypad
+    </button>
+    <button type="button" onclick="document.getElementById('crestronTextStudio').scrollIntoView({behavior:'smooth', block:'start'})"
+      class="flex-1 py-2 px-3 rounded-xl bg-sky-50 border border-sky-200 text-left flex items-center justify-between gap-2 min-w-0 cursor-pointer">
+      <span class="text-xs font-extrabold text-[#0d6eb8] truncate">Button {{ selectedSlotIndex + 1 }} • Edit Text</span>
+      <span class="text-[11px] font-bold text-slate-600 shrink-0">Type ↓</span>
+    </button>
+    <button type="button" ng-click="saveCurrentBoard()"
+      class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm shrink-0 cursor-pointer">
+      + Add
+    </button>
+  </div>
 
   <!-- ======================================================================
        MODAL 1: ICON + LABEL PROMPT
