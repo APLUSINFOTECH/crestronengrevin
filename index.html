@@ -287,16 +287,6 @@
             </div>
             <span class="text-[11px] text-slate-600">6 Stacked Horizontal Bars • Left Edge LED</span>
           </button>
-
-          <button type="button" ng-click="setModel('CM2-6COL')"
-            ng-class="selectedModelKey === 'CM2-6COL' ? 'bg-sky-50 border-[#0d6eb8] ring-1 ring-[#0d6eb8]' : 'bg-slate-50 hover:bg-slate-100 border-slate-200'"
-            class="p-3 rounded-xl border text-left flex flex-col gap-0.5 transition cursor-pointer">
-            <div class="flex items-center justify-between">
-              <span class="text-xs sm:text-sm font-extrabold text-slate-900">CM2 (6-Column)</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-white">Cameo® 2 Strip</span>
-            </div>
-            <span class="text-[11px] text-slate-600">6 Vertical Rocker Columns • Bottom LED Bar</span>
-          </button>
         </div>
 
         <!-- Card C: 6 Signature Crestron Finishes -->
@@ -417,46 +407,6 @@
                   ng-class="isLightFinish() ? 'keycap-light' : 'keycap-dark'">
                   <div class="flex-1 h-[3px] rounded-full bg-white/70"></div>
                   <div class="w-2.5 h-1.5 rounded-[1px] bg-slate-800 ml-1"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- ==============================================================
-                 MODEL 3: CM2 6-COLUMN VERTICAL STRIP (Matches Photos 3 & 4)
-                 ============================================================== -->
-            <div ng-if="selectedModelKey === 'CM2-6COL'"
-              ng-class="'crestron-chassis-' + selectedFinish"
-              class="w-full max-w-[355px] h-[170px] sm:h-[195px] rounded-[6px] p-1.5 flex items-stretch gap-[2px] transition-all duration-300">
-
-              <div ng-repeat="slot in slots track by $index" ng-click="selectButtonSlot($index)"
-                ng-class="[
-                  isLightFinish() ? 'keycap-light' : 'keycap-dark',
-                  selectedSlotIndex === $index ? 'selected-slot' : '',
-                  (highlightMissing && !slot) ? 'missing-slot-highlight' : ''
-                ]"
-                class="crestron-btn-slot flex-1 rounded-[3px] py-2.5 px-1 flex flex-col items-center justify-between text-center">
-
-                <div class="h-2"></div>
-
-                <!-- Vertical Engraved Label -->
-                <div class="my-auto flex items-center justify-center w-full overflow-hidden">
-                  <span ng-if="slot"
-                    style="writing-mode: vertical-rl; transform: rotate(180deg);"
-                    class="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.09em] max-h-[115px] truncate"
-                    ng-style="{'color': getEngravingColor()}">
-                    {{ slot.customLabel }}
-                  </span>
-                  <span ng-if="!slot"
-                    style="writing-mode: vertical-rl; transform: rotate(180deg);"
-                    class="text-[8.5px] font-semibold tracking-wider opacity-55"
-                    ng-style="{'color': getEngravingColor()}">
-                    + BTN {{ $index + 1 }}
-                  </span>
-                </div>
-
-                <!-- Bottom Horizontal LED Bar -->
-                <div class="w-5 sm:w-6 h-[3px] rounded-full transition-all"
-                  ng-class="ledStates[$index] ? 'crestron-led-on' : (isLightFinish() ? 'bg-slate-400/50' : 'bg-white/85')">
                 </div>
               </div>
             </div>
@@ -775,7 +725,7 @@
         { key: 'dark_bronze', shortName: 'Dark Bronze', name: 'Dark Bronze', swatch: '#4a3a2f', isLight: false, bgStops: ['#5c493c', '#3f3128', '#291f18'], textHex: '#fef3c7' }
       ];
 
-      // 2 Crestron Models: HZ2-KPCN-W & CM2 (Plus 6-Column Strip Variant)
+      // 2 Crestron Models: HZ2-KPCN-W & CM2
       $scope.crestronModels = {
         'HZ2-KPCN-W': {
           key: 'HZ2-KPCN-W',
@@ -788,12 +738,6 @@
           label: 'CM2 (Cameo® 2 — 6 Stacked Horizontal Buttons)',
           buttonCount: 6,
           dimensions: '114mm H × 70mm W'
-        },
-        'CM2-6COL': {
-          key: 'CM2-6COL',
-          label: 'CM2 (Cameo® 2 — 6 Vertical Rocker Columns)',
-          buttonCount: 6,
-          dimensions: '70mm H × 114mm W'
         }
       };
 
@@ -889,9 +833,6 @@
       $scope.getSlotPositionLabel = function (idx) {
         if ($scope.selectedModelKey === 'HZ2-KPCN-W') {
           return `Bar ${idx + 1} of 5`;
-        }
-        if ($scope.selectedModelKey === 'CM2-6COL') {
-          return `Column ${idx + 1} of 6`;
         }
         return `Bar ${idx + 1} of 6`;
       };
@@ -1087,9 +1028,8 @@
         const fin = $scope.crestronColors.find(c => c.key === board.finishKey) || $scope.crestronColors[0];
         const mKey = board.modelKey;
 
-        const is6Col = mKey === 'CM2-6COL';
-        const panelW = is6Col ? 680 : 520;
-        const panelH = is6Col ? 380 : 820;
+        const panelW = 520;
+        const panelH = 820;
         const captionH = 48;
         const totalW = panelW;
         const totalH = panelH + captionH;
@@ -1156,7 +1096,7 @@
               ctx.fillText(slot.customLabel.toUpperCase(), wellX + wellW / 2, y + btnH / 2 + 12);
             }
           }
-        } else if (mKey === 'CM2') {
+        } else {
           // CM2: Recessed Rounded Central Well + 6 Stacked Bars + Slim Left LED + Bottom Ambient Bar
           const wellW = 246;
           const wellH = 492;
@@ -1203,43 +1143,6 @@
           ctx.beginPath();
           ctx.roundRect(wellX, sy, wellW, sensorH, 4);
           ctx.fill();
-        } else {
-          // CM2-6COL: 6 Vertical Rocker Columns with Bottom Horizontal LED Bars
-          const pad = 22;
-          const gap = 4;
-          const colW = (panelW - pad * 2 - gap * 5) / 6;
-          const colH = panelH - pad * 2;
-
-          for (let i = 0; i < 6; i++) {
-            const x = pad + i * (colW + gap);
-            const y = pad;
-            ctx.fillStyle = fin.isLight ? '#f3f4f6' : '#1f2127';
-            ctx.strokeStyle = fin.isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.16)';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.roundRect(x, y, colW, colH, 6);
-            ctx.fill();
-            ctx.stroke();
-
-            // Bottom Horizontal LED Bar
-            ctx.fillStyle = '#0ea5e9';
-            ctx.beginPath();
-            ctx.roundRect(x + colW / 2 - 18, y + colH - 22, 36, 5, 2.5);
-            ctx.fill();
-
-            const slot = board.slots[i];
-            if (slot) {
-              ctx.save();
-              ctx.translate(x + colW / 2, y + colH / 2 - 10);
-              ctx.rotate(-Math.PI / 2);
-              ctx.fillStyle = fin.textHex;
-              ctx.font = '700 17px "Inter", Arial, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(slot.customLabel.toUpperCase(), 0, 0);
-              ctx.restore();
-            }
-          }
         }
 
         ctx.fillStyle = '#0f172a';
