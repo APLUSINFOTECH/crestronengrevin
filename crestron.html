@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="crestronStudioApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRESTRON Engraving Studio | Managed by A Plus Automation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #080a0f;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(16, 20, 29, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* 6 Signature Crestron Keypad Finishes */
+    .crestron-chassis-white {
+      background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.88), inset 0 1px 2px rgba(255, 255, 255, 1);
+    }
+
+    .crestron-chassis-black {
+      background: linear-gradient(155deg, #22252d 0%, #14161b 55%, #0c0d11 100%);
+      border: 2px solid #333844;
+      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.92), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .crestron-chassis-almond {
+      background: linear-gradient(155deg, #f3ead8 0%, #e4d5b7 55%, #d3c09c 100%);
+      border: 2px solid #bfa87e;
+      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+    }
+
+    .crestron-chassis-brushed_black {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.016) 0px, rgba(255,255,255,0.016) 1px, transparent 1px, transparent 3px),
+        linear-gradient(155deg, #2b2f38 0%, #1a1c22 52%, #111317 100%);
+      border: 2px solid #3f4552;
+      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.92), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .crestron-chassis-brushed_brass {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 3px),
+        linear-gradient(155deg, #e7c982 0%, #cfa855 50%, #ad8536 100%);
+      border: 2px solid #8c6a24;
+      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.72);
+    }
+
+    .crestron-chassis-dark_bronze {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px),
+        linear-gradient(155deg, #544337 0%, #3d3027 52%, #2a2019 100%);
+      border: 2px solid #6b5647;
+      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Crestron Keycap Tiles */
+    .keycap-light {
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(241,245,249,0.45) 100%);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .keycap-dark {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.28) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .crestron-btn-slot {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .crestron-btn-slot:active {
+      transform: scale(0.985);
+    }
+
+    .crestron-btn-slot.selected-slot {
+      outline: 2.5px solid #38bdf8;
+      outline-offset: -2px;
+      background-color: rgba(56, 189, 248, 0.14);
+    }
+
+    .crestron-btn-slot.missing-slot-highlight {
+      outline: 2.5px solid #f43f5e;
+      outline-offset: -2px;
+      background-color: rgba(244, 63, 94, 0.16);
+    }
+
+    /* Crestron Side Backlit LED Indicator */
+    .crestron-led-pill {
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+
+    .crestron-led-on {
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.9);
+    }
+
+    .crestron-led-off-dark {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .crestron-led-off-light {
+      background: rgba(15, 23, 42, 0.24);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body ng-controller="CrestronStudioController" class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- ======================================================================
+       HEADER: CRESTRON ENGRAVING STUDIO • MANAGED BY A PLUS AUTOMATION
+       ====================================================================== -->
+  <header class="sticky top-0 z-40 w-full glass-panel border-b border-white/10 px-3 sm:px-6 lg:px-8 py-2.5 shadow-xl shadow-black/50">
+    <div class="max-w-[1440px] mx-auto flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
+
+      <!-- Left: Crestron Brand + Managed by A Plus Automation -->
+      <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 shrink">
+        <div class="px-3 py-1.5 rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-500/15 to-white/[0.03] flex flex-col items-start justify-center shrink-0">
+          <div class="flex items-center gap-1.5 font-extrabold tracking-[0.16em] text-sm sm:text-base leading-none text-white">
+            <span class="text-sky-400">▮</span>
+            <span>CRESTRON</span>
+          </div>
+          <span class="text-[7px] sm:text-[8px] font-bold tracking-[0.14em] uppercase text-amber-300 mt-1 whitespace-nowrap">
+            Managed by A Plus Automation
+          </span>
+        </div>
+
+        <div class="hidden md:block h-8 w-px bg-white/10 shrink-0"></div>
+
+        <div class="hidden sm:block min-w-0">
+          <h1 class="font-bold tracking-wide text-xs sm:text-sm lg:text-base text-white truncate">
+            HORIZON &amp; CAMEO <span class="text-sky-400 font-semibold">KEYPAD ENGRAVING STUDIO</span>
+          </h1>
+          <p class="hidden xl:block text-[10px] font-semibold tracking-[0.14em] uppercase text-gray-400 truncate">
+            CM2 &amp; HZ2-KPCN-W Architectural Engraving Configurator • A Plus Automation
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Saved Boards Counter & Confirm Action -->
+      <div class="flex flex-nowrap items-center gap-2 sm:gap-2.5 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 whitespace-nowrap">
+          Saved: {{ savedBoards.length }} (Qty {{ getTotalSavedQty() }})
+        </span>
+        <button type="button" ng-click="openConfirmationModal()"
+          class="px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs lg:text-sm font-bold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg shadow-sky-500/25 whitespace-nowrap transition cursor-pointer">
+          Confirm All ✓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN WORKSPACE: KEYPAD CONFIGURATOR + ICON & TEXT ENGRAVING STUDIO
+       ====================================================================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-24 lg:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+    <!-- LEFT COLUMN (5 COLS): ICON & TEXT ENGRAVING LIBRARY -->
+    <section id="iconLibrarySection" class="order-2 lg:order-1 lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col gap-3 border border-white/15">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">3. Select Icon or Label to Engrave</h2>
+          <p class="text-[11px] text-gray-400">Tap a button on the keypad, then pick an icon or type text</p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/5 text-sky-300 border border-white/10 shrink-0">
+          {{ filteredIcons().length }} Icons
+        </span>
+      </div>
+
+      <!-- Direct Text-Only Engraving Quick Bar (Authentic Crestron Style) -->
+      <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/30 flex flex-col gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Quick Text-Only Engraving (Selected Button {{ selectedSlotIndex + 1 }})</span>
+        <div class="flex items-center gap-2">
+          <input type="text" ng-model="quickTextLabel" maxlength="16" placeholder="e.g., WELCOME, DINING, ALL OFF"
+            class="flex-1 bg-[#090b10] text-white text-xs sm:text-sm rounded-xl px-3 py-2 border border-white/15 focus:outline-none focus:border-sky-400" />
+          <button type="button" ng-click="applyQuickTextOnly()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-gray-950 shrink-0 transition cursor-pointer">
+            Set Text
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <input type="text" ng-model="iconSearchQuery"
+          placeholder="Search icon (e.g., Good Morning, Curtain, Dimmer...)"
+          class="w-full bg-[#0d1017] text-xs sm:text-sm text-white placeholder-gray-500 rounded-xl pl-9 pr-4 py-2.5 border border-white/15 focus:outline-none focus:border-sky-400" />
+        <svg viewBox="0 0 24 24" class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button type="button" ng-repeat="cat in categories" ng-click="setCategory(cat.key)"
+          ng-class="activeCategory === cat.key ? 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-semibold' : 'bg-white/5 text-gray-400 hover:text-white border-white/10 font-medium'"
+          class="shrink-0 px-3 py-1.5 rounded-lg text-xs border transition cursor-pointer">
+          {{ cat.label }}
+        </button>
+      </div>
+
+      <!-- Icon Grid -->
+      <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[300px] sm:max-h-[380px] overflow-y-auto pr-1 custom-scroll">
+        <button type="button" ng-repeat="icon in filteredIcons()" ng-click="openIconLabelModal(icon)"
+          class="group flex flex-col items-center justify-center p-3 rounded-2xl bg-white/[0.03] hover:bg-sky-500/15 border border-white/10 hover:border-sky-400/50 transition text-center gap-2 cursor-pointer">
+          <svg viewBox="0 0 24 24" class="w-6 h-6 text-gray-300 group-hover:text-sky-300 transition" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" ng-bind-html="trustSvg(icon.path)">
+          </svg>
+          <span class="text-[11px] font-medium text-gray-300 group-hover:text-white leading-tight">{{ icon.name }}</span>
+        </button>
+      </div>
+
+      <!-- Custom Icon Upload -->
+      <div class="pt-3 mt-1 border-t border-white/10 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Upload Custom Icon</span>
+          <span class="text-[10px] text-gray-400">SVG, PNG, JPG</span>
+        </div>
+        <label for="crestronCustomIconInput"
+          class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-dashed border-amber-400/50 text-xs sm:text-sm font-semibold text-amber-200 transition cursor-pointer">
+          <span>⬆ Upload Custom Icon File</span>
+        </label>
+        <input type="file" id="crestronCustomIconInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="angular.element(this).scope().handleCustomFileUpload(event)" class="hidden" />
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (7 COLS): CUSTOMER DETAILS, 6 CRESTRON COLORS, CM2 / HZ2-KPCN-W STAGE & SAVED BOARDS -->
+    <section class="order-1 lg:order-2 lg:col-span-7 flex flex-col gap-3.5 sm:gap-4">
+
+      <!-- Customer & Project Card -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-white/15">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-6 flex flex-col gap-1">
+            <label class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-300">
+              Customer / Architect Name <span class="text-rose-400">*</span>
+            </label>
+            <input type="text" ng-model="customerName" placeholder="Enter Customer or Firm Name"
+              class="w-full bg-[#0d1017] text-white text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2.5 border border-white/15 focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="sm:col-span-6 flex flex-col gap-1">
+            <label class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-300">
+              Project / Site Location (Optional)
+            </label>
+            <input type="text" ng-model="siteInfo" placeholder="e.g., Luxury Villa • Bengaluru / Mysuru"
+              class="w-full bg-[#0d1017] text-white text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2.5 border border-white/15 focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1 (6 Crestron Keypad Colors) & Step 2 (CM2 vs HZ2-KPCN-W Model) -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-white/15 flex flex-col gap-4">
+        <!-- 6 Crestron Colors Grid -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-300">1. Select Crestron Keypad Color (6 Finishes)</span>
+            <span class="text-[11px] font-bold text-sky-300">{{ getSelectedFinishObj().name }}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+            <button type="button" ng-repeat="fin in crestronColors" ng-click="setFinish(fin.key)"
+              ng-class="selectedFinish === fin.key ? 'bg-white/15 border-sky-400 text-white font-bold shadow-md' : 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-gray-300 font-medium'"
+              class="flex items-center gap-2 py-2 px-2.5 rounded-xl text-xs border transition cursor-pointer">
+              <span class="w-4 h-4 rounded-full border border-white/35 shrink-0" ng-style="{'background': fin.swatch}"></span>
+              <span class="truncate">{{ fin.shortName }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2 Crestron Keypad Models: CM2 & HZ2-KPCN-W -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-white/10">
+          <label class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-300">
+            2. Crestron Keypad Model <span class="text-rose-400">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" ng-click="setModel('HZ2-KPCN-W')"
+              ng-class="selectedModelKey === 'HZ2-KPCN-W' ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-[#0d1017] hover:bg-white/5 border-white/15 text-gray-300'"
+              class="p-3 rounded-2xl border text-left flex flex-col gap-0.5 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold text-white">HZ2-KPCN-W</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-300">Horizon® 2</span>
+              </div>
+              <span class="text-[11px] text-gray-400">5 Horizontal Push Buttons • Side LED Feedback</span>
+            </button>
+
+            <button type="button" ng-click="setModel('CM2')"
+              ng-class="selectedModelKey === 'CM2' ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-[#0d1017] hover:bg-white/5 border-white/15 text-gray-300'"
+              class="p-3 rounded-2xl border text-left flex flex-col gap-0.5 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold text-white">CM2</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300">Cameo® 2</span>
+              </div>
+              <span class="text-[11px] text-gray-400">6 Push Buttons (2 Columns × 3 Rows) • Flush Mount</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Validation Banner -->
+      <div ng-show="validationWarning" class="rounded-2xl p-3 bg-rose-500/15 border border-rose-400/50 text-rose-200 text-xs font-medium flex items-center justify-between gap-2">
+        <span>{{ validationWarning }}</span>
+        <button type="button" ng-click="validationWarning = ''" class="text-rose-300 hover:text-white font-bold px-2 py-1">✕</button>
+      </div>
+
+      <!-- Live Interactive Crestron Keypad Stage -->
+      <div id="keypadStageCard" class="glass-panel rounded-3xl p-4 sm:p-7 border border-white/15 flex flex-col items-center justify-between min-h-[380px] sm:min-h-[460px]">
+        <div class="w-full flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0"></span>
+            <span class="text-xs sm:text-sm font-semibold text-sky-300 truncate">
+              Active Slot: Button {{ selectedSlotIndex + 1 }} ({{ getSlotPositionLabel(selectedSlotIndex) }})
+            </span>
+          </div>
+          <button type="button" ng-click="clearCurrentSlots()"
+            class="text-[11px] sm:text-xs text-gray-400 hover:text-rose-300 underline transition cursor-pointer shrink-0">
+            Reset Buttons
+          </button>
+        </div>
+
+        <!-- Crestron Physical Keypad Visualizer -->
+        <div class="my-auto flex flex-col items-center justify-center w-full py-2">
+          <!-- HZ2-KPCN-W (Horizon 2 — 5 Vertical Stacked Wide Push Buttons) -->
+          <div ng-if="selectedModelKey === 'HZ2-KPCN-W'"
+            ng-class="'crestron-chassis-' + selectedFinish"
+            class="w-[215px] sm:w-[245px] rounded-2xl p-3 sm:p-3.5 flex flex-col gap-2 transition-all duration-300">
+            <div class="flex items-center justify-between px-1 pb-0.5">
+              <span class="text-[8px] font-extrabold tracking-[0.2em] uppercase"
+                ng-class="isLightFinish() ? 'text-slate-500' : 'text-white/45'">CRESTRON • HZ2</span>
+              <span class="text-[8px] font-semibold"
+                ng-class="isLightFinish() ? 'text-slate-400' : 'text-white/35'">HORIZON 2</span>
+            </div>
+
+            <div ng-repeat="slot in slots track by $index" ng-click="selectButtonSlot($index)"
+              ng-class="[
+                isLightFinish() ? 'keycap-light' : 'keycap-dark',
+                selectedSlotIndex === $index ? 'selected-slot' : '',
+                (highlightMissing && !slot) ? 'missing-slot-highlight' : ''
+              ]"
+              class="crestron-btn-slot h-[54px] sm:h-[60px] rounded-xl px-3 flex items-center justify-between gap-2.5">
+              <!-- Left Backlit LED Bar -->
+              <div class="crestron-led-pill shrink-0"
+                ng-class="ledStates[$index] ? 'crestron-led-on' : (isLightFinish() ? 'crestron-led-off-light' : 'crestron-led-off-dark')">
+              </div>
+
+              <!-- Center Engraved Icon + Label -->
+              <div class="flex-1 flex items-center justify-center gap-2.5 min-w-0">
+                <ng-container ng-if="slot">
+                  <img ng-if="slot.customImageUrl" ng-src="{{ slot.customImageUrl }}" class="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0"
+                    ng-style="isLightFinish() ? {'filter': 'invert(1)'} : {}" />
+                  <svg ng-if="!slot.customImageUrl && slot.path" viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0"
+                    fill="none" ng-attr-stroke="{{ getEngravingColor() }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                    ng-bind-html="trustSvg(slot.path)">
+                  </svg>
+                  <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] truncate"
+                    ng-style="{'color': getEngravingColor()}">
+                    {{ slot.customLabel }}
+                  </span>
+                </ng-container>
+                <span ng-if="!slot" class="text-[10px] font-medium tracking-wider opacity-60"
+                  ng-style="{'color': getEngravingColor()}">
+                  + BUTTON {{ $index + 1 }}
+                </span>
+              </div>
+
+              <div class="w-1 shrink-0"></div>
+            </div>
+          </div>
+
+          <!-- CM2 (Cameo 2 — 6 Push Buttons in 2 Columns × 3 Rows) -->
+          <div ng-if="selectedModelKey === 'CM2'"
+            ng-class="'crestron-chassis-' + selectedFinish"
+            class="w-[240px] sm:w-[275px] rounded-2xl p-3 sm:p-3.5 flex flex-col gap-2 transition-all duration-300">
+            <div class="flex items-center justify-between px-1 pb-0.5">
+              <span class="text-[8px] font-extrabold tracking-[0.2em] uppercase"
+                ng-class="isLightFinish() ? 'text-slate-500' : 'text-white/45'">CRESTRON • CM2</span>
+              <span class="text-[8px] font-semibold"
+                ng-class="isLightFinish() ? 'text-slate-400' : 'text-white/35'">CAMEO 2</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div ng-repeat="slot in slots track by $index" ng-click="selectButtonSlot($index)"
+                ng-class="[
+                  isLightFinish() ? 'keycap-light' : 'keycap-dark',
+                  selectedSlotIndex === $index ? 'selected-slot' : '',
+                  (highlightMissing && !slot) ? 'missing-slot-highlight' : ''
+                ]"
+                class="crestron-btn-slot h-[84px] sm:h-[96px] rounded-xl p-2 flex flex-col items-center justify-between text-center">
+                <!-- Top LED Indicator Bar -->
+                <div class="w-5 h-1 rounded-full transition-all"
+                  ng-class="ledStates[$index] ? 'crestron-led-on' : (isLightFinish() ? 'crestron-led-off-light' : 'crestron-led-off-dark')">
+                </div>
+
+                <!-- Engraved Icon & Label -->
+                <div class="my-auto flex flex-col items-center justify-center gap-1.5 w-full">
+                  <ng-container ng-if="slot">
+                    <img ng-if="slot.customImageUrl" ng-src="{{ slot.customImageUrl }}" class="w-5 h-5 sm:w-6 sm:h-6 object-contain"
+                      ng-style="isLightFinish() ? {'filter': 'invert(1)'} : {}" />
+                    <svg ng-if="!slot.customImageUrl && slot.path" viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6"
+                      fill="none" ng-attr-stroke="{{ getEngravingColor() }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                      ng-bind-html="trustSvg(slot.path)">
+                    </svg>
+                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.06em] leading-tight line-clamp-2"
+                      ng-style="{'color': getEngravingColor()}">
+                      {{ slot.customLabel }}
+                    </span>
+                  </ng-container>
+                  <span ng-if="!slot" class="text-[9px] font-medium tracking-wider opacity-60"
+                    ng-style="{'color': getEngravingColor()}">
+                    + BTN {{ $index + 1 }}
+                  </span>
+                </div>
+
+                <div class="h-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <span class="mt-3 text-[11px] font-mono tracking-wider text-gray-400 text-center">
+            {{ getSelectedModelObj().label }} • {{ getSelectedFinishObj().name }}
+          </span>
+        </div>
+
+        <!-- Room Name, Quantity & Save Board Controls -->
+        <div class="w-full mt-5 pt-4 border-t border-white/10 flex flex-col gap-3">
+          <div class="grid grid-cols-12 gap-2.5 items-end bg-white/[0.03] p-3 rounded-2xl border border-white/10">
+            <div class="col-span-7 sm:col-span-5 flex flex-col gap-1">
+              <label class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gray-300">Room / Zone</label>
+              <input type="text" ng-model="roomNameInput" placeholder="e.g., Living Room, Master Suite"
+                class="w-full bg-[#090b10] text-white text-xs sm:text-sm rounded-xl px-3 py-2 border border-white/15 focus:outline-none focus:border-sky-400" />
+            </div>
+
+            <div class="col-span-5 sm:col-span-3 flex flex-col gap-1">
+              <label class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-300">Qty</label>
+              <div class="flex items-center bg-[#090b10] rounded-xl border border-white/15 overflow-hidden">
+                <button type="button" ng-click="adjustQty(-1)" class="px-2.5 py-2 text-sm font-bold text-gray-300 hover:bg-white/10 cursor-pointer">−</button>
+                <input type="number" ng-model="boardQtyInput" min="1" max="99"
+                  class="w-full bg-transparent text-center text-white text-xs sm:text-sm font-bold focus:outline-none" />
+                <button type="button" ng-click="adjustQty(1)" class="px-2.5 py-2 text-sm font-bold text-gray-300 hover:bg-white/10 cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="col-span-12 sm:col-span-4 flex items-center gap-2">
+              <button type="button" ng-click="saveCurrentBoard()"
+                class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 hover:bg-sky-400 text-gray-950 shadow-md shadow-sky-500/20 transition cursor-pointer">
+                {{ editingBoardId ? '✓ Update Keypad' : '+ Save Keypad' }}
+              </button>
+              <button type="button" ng-if="editingBoardId" ng-click="cancelEditBoard()"
+                class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-gray-200 border border-white/15 cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] sm:text-xs text-gray-400">
+              Save each room keypad with quantity, then click <strong class="text-emerald-300">Confirm All Keypads</strong>.
+            </p>
+            <button type="button" ng-click="openConfirmationModal()"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-gray-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+              Confirm All Keypads →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Keypads List -->
+      <div ng-show="savedBoards.length > 0" class="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-400/30 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">Saved Crestron Keypads</h3>
+          </div>
+          <span class="text-[11px] sm:text-xs font-semibold text-emerald-300">
+            {{ savedBoards.length }} Type(s) • Total Qty: {{ getTotalSavedQty() }}
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-2.5 max-h-[240px] overflow-y-auto pr-1 custom-scroll">
+          <div ng-repeat="board in savedBoards track by board.id"
+            ng-class="editingBoardId === board.id ? 'border-sky-400/70 bg-sky-500/10' : 'border-white/10 bg-white/[0.04]'"
+            class="rounded-2xl p-3 border flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-bold text-white truncate">{{ $index + 1 }}. {{ board.roomName }}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
+                  Qty {{ board.qty }}
+                </span>
+              </div>
+              <p class="text-[11px] text-gray-300 font-medium mt-0.5 truncate">{{ board.modelKey }} • {{ board.finishName }}</p>
+              <p class="text-[10px] text-gray-400 mt-0.5 truncate">{{ formatBoardButtonsSummary(board) }}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" ng-click="editSavedBoard(board)"
+                class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 cursor-pointer">
+                ✎ Edit
+              </button>
+              <button type="button" ng-click="deleteSavedBoard(board.id)"
+                class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/35 cursor-pointer">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       MODAL 1: ICON + LABEL PROMPT
+       ====================================================================== -->
+  <div ng-show="activeIconModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-300">
+            <svg ng-if="pendingIcon" viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ng-bind-html="trustSvg(pendingIcon.path)"></svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Button {{ selectedSlotIndex + 1 }}</p>
+            <h3 class="text-base font-bold text-white">{{ pendingIcon.name }}</h3>
+          </div>
+        </div>
+        <button type="button" ng-click="activeIconModal = false" class="text-gray-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+          <input type="radio" ng-model="modalLabelMode" value="default" class="accent-sky-400 w-4 h-4" />
+          <div>
+            <span class="text-sm font-semibold text-white block">Default Label</span>
+            <span class="text-xs text-gray-400">Engrave "{{ pendingIcon.name | uppercase }}"</span>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+          <input type="radio" ng-model="modalLabelMode" value="custom" class="accent-sky-400 w-4 h-4" />
+          <div>
+            <span class="text-sm font-semibold text-white block">Custom Engraving Name</span>
+            <span class="text-xs text-gray-400">Enter custom text (max 16 chars)</span>
+          </div>
+        </label>
+
+        <div ng-show="modalLabelMode === 'custom'" class="pt-1">
+          <input type="text" ng-model="modalCustomText" maxlength="16" placeholder="Type custom label..."
+            class="w-full bg-[#090b10] text-white text-sm rounded-xl px-4 py-2.5 border border-sky-400/50 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button type="button" ng-if="slots[selectedSlotIndex]" ng-click="removeSlotIcon()"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15 border border-rose-500/30">
+          Remove
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" ng-click="activeIconModal = false" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10">Cancel</button>
+          <button type="button" ng-click="confirmIconModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-gray-950">
+            Apply to Keypad
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: CONFIRMATION, PDF DOWNLOAD, WHATSAPP & EMAIL DISPATCH
+       ====================================================================== -->
+  <div ng-show="confirmModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 border border-sky-400/45 shadow-2xl flex flex-col gap-4 my-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Managed by A Plus Automation</span>
+          <h3 class="text-base sm:text-lg font-bold text-white">Crestron Specification Confirmed</h3>
+          <p class="text-xs text-gray-300">Customer: <strong class="text-white">{{ customerName }}</strong> • Total Qty: <strong class="text-sky-300">{{ getTotalSavedQty() }}</strong></p>
+        </div>
+        <button type="button" ng-click="confirmModalOpen = false" class="text-gray-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-[#090b10] border border-white/15 p-3 flex flex-col items-center justify-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-[0.16em] text-gray-400">Sample Preview of Configured Crestron Keypad</span>
+        <img ng-if="latestSamplePreviewUrl" ng-src="{{ latestSamplePreviewUrl }}" alt="Crestron Keypad Preview" class="max-h-[175px] w-auto rounded-xl border border-white/10 shadow-lg" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-white/10">
+        <button type="button" ng-click="confirmModalOpen = false"
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-gray-200 bg-white/5 hover:bg-white/10 border border-white/15 cursor-pointer">
+          ← Back &amp; Edit
+        </button>
+        <button type="button" ng-click="downloadCrestronPDF()"
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20 cursor-pointer">
+          ⬇ Download PDF (With Images)
+        </button>
+        <button type="button" ng-click="shareCrestronWhatsApp()"
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#25D366] hover:bg-[#20bd5a] text-gray-950 shadow-lg shadow-[#25D366]/20 cursor-pointer">
+          💬 Share PDF on WhatsApp
+        </button>
+        <button type="button" ng-click="sendCrestronEmail()"
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-gray-950 shadow-lg shadow-emerald-500/20 cursor-pointer">
+          Confirm &amp; Send Email ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Form for Silent Email Dispatch -->
+  <iframe name="crestronHiddenTarget" class="hidden"></iframe>
+  <form id="crestronSilentForm" action="https://formsubmit.co/pavnithsmartsolutions@gmail.com" method="POST" enctype="multipart/form-data" target="crestronHiddenTarget" class="hidden">
+    <input type="hidden" name="_subject" id="cHiddenSubject" />
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="_template" value="table" />
+    <input type="hidden" name="Brand" value="CRESTRON Engraving Studio — Managed by A Plus Automation" />
+    <input type="hidden" name="Project_Details" id="cHiddenProject" />
+    <input type="hidden" name="Specification_Summary" id="cHiddenSummary" />
+    <input type="file" name="attachment" id="cHiddenPdfAttachment" accept="application/pdf" />
+  </form>
+
+  <!-- ======================================================================
+       ANGULARJS MODULE, CONTROLLER, PDF GENERATOR & CRASH PROTECTIONS
+       ====================================================================== -->
+  <script>
+    const app = angular.module('crestronStudioApp', []);
+
+    app.controller('CrestronStudioController', function ($scope, $sce) {
+      $scope.trustSvg = function (svgPaths) {
+        return $sce.trustAsHtml(svgPaths || '');
+      };
+
+      // 6 Signature Crestron Keypad Finishes
+      $scope.crestronColors = [
+        { key: 'white', shortName: 'White', name: 'Matte White', swatch: '#f8fafc', isLight: true, bgStops: ['#ffffff', '#f1f5f9', '#e2e8f0'], textHex: '#0f172a' },
+        { key: 'black', shortName: 'Black', name: 'Matte Black', swatch: '#14161b', isLight: false, bgStops: ['#22252d', '#14161b', '#0c0d11'], textHex: '#f8fafc' },
+        { key: 'almond', shortName: 'Almond', name: 'Architectural Almond', swatch: '#e4d5b7', isLight: true, bgStops: ['#f3ead8', '#e4d5b7', '#d3c09c'], textHex: '#292116' },
+        { key: 'brushed_black', shortName: 'Brushed Black', name: 'Brushed Anodized Black', swatch: '#2b2f38', isLight: false, bgStops: ['#2b2f38', '#1a1c22', '#111317'], textHex: '#ffffff' },
+        { key: 'brushed_brass', shortName: 'Brushed Brass', name: 'Brushed Brass', swatch: '#cfa855', isLight: true, bgStops: ['#e7c982', '#cfa855', '#ad8536'], textHex: '#1f1606' },
+        { key: 'dark_bronze', shortName: 'Dark Bronze', name: 'Dark Bronze', swatch: '#4a3a2f', isLight: false, bgStops: ['#544337', '#3d3027', '#2a2019'], textHex: '#fef3c7' }
+      ];
+
+      // 2 Crestron Models: HZ2-KPCN-W & CM2
+      $scope.crestronModels = {
+        'HZ2-KPCN-W': {
+          key: 'HZ2-KPCN-W',
+          label: 'HZ2-KPCN-W (Horizon® 2 — 5 Horizontal Push Buttons)',
+          buttonCount: 5,
+          dimensions: '115mm H × 70mm W'
+        },
+        'CM2': {
+          key: 'CM2',
+          label: 'CM2 (Cameo® 2 — 6 Push Buttons • 2 Columns × 3 Rows)',
+          buttonCount: 6,
+          dimensions: '114mm H × 70mm W'
+        }
+      };
+
+      $scope.categories = [
+        { key: 'all', label: 'All' },
+        { key: 'scenes', label: 'Scenes' },
+        { key: 'lighting', label: 'Lighting' },
+        { key: 'climate', label: 'Shades & HVAC' },
+        { key: 'av', label: 'AV & Media' }
+      ];
+
+      $scope.iconCatalog = [
+        { id: 'welcome', name: 'Welcome', cat: 'scenes', path: '<path d="M13 4H6a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M13 4l5 2v14l-5-2V4z"/>' },
+        { id: 'good_morning', name: 'Good Morning', cat: 'scenes', path: '<circle cx="12" cy="14" r="4"/><path d="M12 4v2M4.9 7.9l1.4 1.4M2 14h2M20 14h2M17.7 9.3l1.4-1.4M3 18h18"/>' },
+        { id: 'good_night', name: 'Good Night', cat: 'scenes', path: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' },
+        { id: 'entertain', name: 'Entertain', cat: 'scenes', path: '<path d="M8 3v6a4 4 0 0 0 8 0V3"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/>' },
+        { id: 'all_off', name: 'All Off', cat: 'scenes', path: '<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>' },
+        { id: 'away', name: 'Away Mode', cat: 'scenes', path: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>' },
+
+        { id: 'chandelier', name: 'Chandelier', cat: 'lighting', path: '<line x1="12" y1="2" x2="12" y2="14"/><path d="M4 11c0 3 3.5 5 8 5s8-2 8-5"/><circle cx="4" cy="9" r="1.5"/><circle cx="20" cy="9" r="1.5"/>' },
+        { id: 'cove_light', name: 'Cove Light', cat: 'lighting', path: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M7 13l-1 3M12 14v4M17 13l1 3"/>' },
+        { id: 'downlights', name: 'Downlights', cat: 'lighting', path: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M7 11l-2 5M12 11v6M17 11l2 5"/>' },
+        { id: 'sconces', name: 'Wall Sconces', cat: 'lighting', path: '<line x1="6" y1="3" x2="6" y2="21"/><rect x="9" y="7" width="6" height="10" rx="1"/><line x1="6" y1="12" x2="9" y2="12"/>' },
+        { id: 'pendant', name: 'Pendant', cat: 'lighting', path: '<line x1="12" y1="2" x2="12" y2="9"/><path d="M6 15a6 6 0 0 1 12 0H6z"/>' },
+        { id: 'dim_up', name: 'Brighten', cat: 'lighting', path: '<polyline points="18 15 12 9 6 15"/>' },
+        { id: 'dim_down', name: 'Dim', cat: 'lighting', path: '<polyline points="6 9 12 15 18 9"/>' },
+
+        { id: 'shades_open', name: 'Shades Open', cat: 'climate', path: '<path d="M3 4h18M5 4v16c2-2 3-5 3-16M19 4v16c-2-2-3-5-3-16M3 20h18"/>' },
+        { id: 'sheer', name: 'Sheer Curtain', cat: 'climate', path: '<rect x="4" y="4" width="16" height="16" rx="1"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/>' },
+        { id: 'fan', name: 'Ceiling Fan', cat: 'climate', path: '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5L10 3h4l-2 6.5zM14.5 12L21 10v4l-6.5-2zM12 14.5L14 21h-4l2-6.5zM9.5 12L3 14v-4l6.5 2z"/>' },
+        { id: 'hvac', name: 'Climate / AC', cat: 'climate', path: '<rect x="2" y="6" width="20" height="8" rx="2"/><line x1="5" y1="11" x2="19" y2="11"/>' },
+
+        { id: 'cinema', name: 'Cinema', cat: 'av', path: '<rect x="2" y="5" width="20" height="13" rx="2"/><polyline points="8 21 12 18 16 21"/>' },
+        { id: 'music', name: 'Multiroom Audio', cat: 'av', path: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
+        { id: 'vol_up', name: 'Volume +', cat: 'av', path: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="19" y1="9" x2="19" y2="15"/><line x1="16" y1="12" x2="22" y2="12"/>' },
+        { id: 'vol_down', name: 'Volume -', cat: 'av', path: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="16" y1="12" x2="22" y2="12"/>' }
+      ];
+
+      // Studio State
+      $scope.customerName = '';
+      $scope.siteInfo = '';
+      $scope.selectedFinish = 'black';
+      $scope.selectedModelKey = 'HZ2-KPCN-W';
+      $scope.activeCategory = 'all';
+      $scope.iconSearchQuery = '';
+      $scope.selectedSlotIndex = 0;
+      $scope.quickTextLabel = '';
+      $scope.roomNameInput = '';
+      $scope.boardQtyInput = 1;
+      $scope.validationWarning = '';
+      $scope.highlightMissing = false;
+
+      $scope.slots = Array(5).fill(null);
+      $scope.ledStates = Array(5).fill(false);
+      $scope.savedBoards = [];
+      $scope.editingBoardId = null;
+
+      $scope.activeIconModal = false;
+      $scope.pendingIcon = null;
+      $scope.modalLabelMode = 'default';
+      $scope.modalCustomText = '';
+      $scope.confirmModalOpen = false;
+      $scope.latestSamplePreviewUrl = '';
+
+      $scope.getSelectedFinishObj = function () {
+        return $scope.crestronColors.find(c => c.key === $scope.selectedFinish) || $scope.crestronColors[1];
+      };
+
+      $scope.getSelectedModelObj = function () {
+        return $scope.crestronModels[$scope.selectedModelKey];
+      };
+
+      $scope.isLightFinish = function () {
+        return $scope.getSelectedFinishObj().isLight;
+      };
+
+      $scope.getEngravingColor = function () {
+        return $scope.getSelectedFinishObj().textHex;
+      };
+
+      $scope.getSlotPositionLabel = function (idx) {
+        if ($scope.selectedModelKey === 'HZ2-KPCN-W') {
+          return `Row ${idx + 1} of 5`;
+        }
+        const row = Math.floor(idx / 2) + 1;
+        const col = (idx % 2) + 1;
+        return `Row ${row}, Col ${col}`;
+      };
+
+      $scope.setFinish = function (key) {
+        $scope.selectedFinish = key;
+      };
+
+      $scope.setModel = function (modelKey) {
+        $scope.selectedModelKey = modelKey;
+        const count = $scope.crestronModels[modelKey].buttonCount;
+        $scope.slots = Array.from({ length: count }, (_, i) => $scope.slots[i] || null);
+        $scope.ledStates = Array.from({ length: count }, () => false);
+        $scope.selectedSlotIndex = 0;
+        $scope.highlightMissing = false;
+        $scope.validationWarning = '';
+      };
+
+      $scope.selectButtonSlot = function (idx) {
+        $scope.selectedSlotIndex = idx;
+        $scope.ledStates[idx] = !$scope.ledStates[idx];
+      };
+
+      $scope.clearCurrentSlots = function () {
+        const count = $scope.getSelectedModelObj().buttonCount;
+        $scope.slots = Array(count).fill(null);
+        $scope.ledStates = Array(count).fill(false);
+        $scope.selectedSlotIndex = 0;
+        $scope.highlightMissing = false;
+        $scope.validationWarning = '';
+      };
+
+      $scope.setCategory = function (catKey) {
+        $scope.activeCategory = catKey;
+      };
+
+      $scope.filteredIcons = function () {
+        const q = ($scope.iconSearchQuery || '').trim().toLowerCase();
+        return $scope.iconCatalog.filter(icon => {
+          const catOk = $scope.activeCategory === 'all' || icon.cat === $scope.activeCategory;
+          const textOk = !q || icon.name.toLowerCase().includes(q);
+          return catOk && textOk;
+        });
+      };
+
+      $scope.advanceToNextEmptySlot = function () {
+        const nextEmpty = $scope.slots.findIndex(s => s === null);
+        if (nextEmpty !== -1) {
+          $scope.selectedSlotIndex = nextEmpty;
+          $scope.highlightMissing = false;
+        } else {
+          $scope.validationWarning = '';
+        }
+      };
+
+      $scope.applyQuickTextOnly = function () {
+        const txt = ($scope.quickTextLabel || '').trim();
+        if (!txt) return;
+        $scope.slots[$scope.selectedSlotIndex] = {
+          iconId: 'text_only',
+          defaultName: txt,
+          customLabel: txt,
+          path: '',
+          customImageUrl: ''
+        };
+        $scope.quickTextLabel = '';
+        $scope.advanceToNextEmptySlot();
+      };
+
+      $scope.openIconLabelModal = function (icon) {
+        $scope.pendingIcon = icon;
+        $scope.modalLabelMode = 'default';
+        $scope.modalCustomText = '';
+        $scope.activeIconModal = true;
+      };
+
+      $scope.confirmIconModal = function () {
+        if (!$scope.pendingIcon) return;
+        const customTxt = ($scope.modalCustomText || '').trim();
+        const label = ($scope.modalLabelMode === 'custom' && customTxt) ? customTxt : $scope.pendingIcon.name;
+        $scope.slots[$scope.selectedSlotIndex] = {
+          iconId: $scope.pendingIcon.id,
+          defaultName: $scope.pendingIcon.name,
+          customLabel: label,
+          path: $scope.pendingIcon.path,
+          customImageUrl: ''
+        };
+        $scope.activeIconModal = false;
+        $scope.advanceToNextEmptySlot();
+      };
+
+      $scope.removeSlotIcon = function () {
+        $scope.slots[$scope.selectedSlotIndex] = null;
+        $scope.activeIconModal = false;
+      };
+
+      $scope.handleCustomFileUpload = function (event) {
+        const file = event.target && event.target.files ? event.target.files[0] : null;
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 16) || 'CUSTOM';
+          $scope.$apply(function () {
+            $scope.slots[$scope.selectedSlotIndex] = {
+              iconId: 'custom_upload',
+              defaultName: baseName,
+              customLabel: baseName,
+              path: '',
+              customImageUrl: e.target.result
+            };
+            $scope.advanceToNextEmptySlot();
+          });
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+      };
+
+      $scope.adjustQty = function (delta) {
+        const cur = parseInt($scope.boardQtyInput, 10) || 1;
+        $scope.boardQtyInput = Math.max(1, Math.min(99, cur + delta));
+      };
+
+      $scope.validateCurrentBoard = function () {
+        if (!($scope.customerName || '').trim()) {
+          $scope.validationWarning = 'Please enter the Customer / Architect Name at the top.';
+          return false;
+        }
+        const emptyIdx = $scope.slots.findIndex(s => s === null);
+        if (emptyIdx !== -1) {
+          $scope.highlightMissing = true;
+          $scope.selectedSlotIndex = emptyIdx;
+          $scope.validationWarning = `Please assign an icon or text label to Button ${emptyIdx + 1} before saving.`;
+          return false;
+        }
+        return true;
+      };
+
+      $scope.saveCurrentBoard = function () {
+        if (!$scope.validateCurrentBoard()) return;
+        const finObj = $scope.getSelectedFinishObj();
+        const modObj = $scope.getSelectedModelObj();
+        const defaultNum = $scope.savedBoards.length + 1;
+        const room = ($scope.roomNameInput || `Zone ${defaultNum}`).trim();
+        const qty = Math.max(1, parseInt($scope.boardQtyInput, 10) || 1);
+
+        const payload = {
+          id: $scope.editingBoardId || Date.now(),
+          roomName: room,
+          finishKey: finObj.key,
+          finishName: finObj.name,
+          modelKey: modObj.key,
+          modelLabel: modObj.label,
+          qty: qty,
+          slots: $scope.slots.map(s => ({ ...s }))
+        };
+
+        if ($scope.editingBoardId) {
+          const idx = $scope.savedBoards.findIndex(b => b.id === $scope.editingBoardId);
+          if (idx !== -1) $scope.savedBoards[idx] = payload;
+          $scope.editingBoardId = null;
+        } else {
+          $scope.savedBoards.push(payload);
+        }
+
+        $scope.roomNameInput = '';
+        $scope.boardQtyInput = 1;
+        $scope.clearCurrentSlots();
+      };
+
+      $scope.editSavedBoard = function (board) {
+        $scope.editingBoardId = board.id;
+        $scope.selectedFinish = board.finishKey;
+        $scope.selectedModelKey = board.modelKey;
+        $scope.slots = board.slots.map(s => ({ ...s }));
+        $scope.ledStates = Array(board.slots.length).fill(false);
+        $scope.roomNameInput = board.roomName;
+        $scope.boardQtyInput = board.qty;
+        $scope.selectedSlotIndex = 0;
+        $scope.validationWarning = '';
+      };
+
+      $scope.cancelEditBoard = function () {
+        $scope.editingBoardId = null;
+        $scope.roomNameInput = '';
+        $scope.boardQtyInput = 1;
+        $scope.clearCurrentSlots();
+      };
+
+      $scope.deleteSavedBoard = function (id) {
+        if ($scope.editingBoardId === id) $scope.editingBoardId = null;
+        $scope.savedBoards = $scope.savedBoards.filter(b => b.id !== id);
+      };
+
+      $scope.getTotalSavedQty = function () {
+        return $scope.savedBoards.reduce((sum, b) => sum + b.qty, 0);
+      };
+
+      $scope.formatBoardButtonsSummary = function (board) {
+        return board.slots.map((s, i) => `B${i + 1}: ${s.customLabel.toUpperCase()}`).join(' • ');
+      };
+
+      // In-Memory High-Resolution Crestron Keypad Renderer (With Crash Protection: RAM Cleanup + Smart DPI)
+      async function renderCrestronKeypadImage(board, dpr = 2.5) {
+        const fin = $scope.crestronColors.find(c => c.key === board.finishKey) || $scope.crestronColors[1];
+        const isCM2 = board.modelKey === 'CM2';
+
+        const panelW = isCM2 ? 520 : 460;
+        const panelH = 740;
+        const captionH = 48;
+        const totalW = panelW;
+        const totalH = panelH + captionH;
+
+        const off = document.createElement('canvas');
+        off.width = Math.round(totalW * dpr);
+        off.height = Math.round(totalH * dpr);
+        const ctx = off.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        const grad = ctx.createLinearGradient(0, 0, panelW, panelH);
+        grad.addColorStop(0, fin.bgStops[0]);
+        grad.addColorStop(0.5, fin.bgStops[1]);
+        grad.addColorStop(1, fin.bgStops[2]);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(10, 10, panelW - 20, panelH - 20, 22);
+        ctx.fill();
+        ctx.strokeStyle = fin.isLight ? '#94a3b8' : '#334155';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Header Engraving inside Keypad Frame
+        ctx.fillStyle = fin.textHex;
+        ctx.font = '800 13px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`CRESTRON • ${board.modelKey}`, 32, 42);
+
+        const loadSlotIcon = (slot) => new Promise(res => {
+          if (!slot || (!slot.path && !slot.customImageUrl)) return res(null);
+          if (slot.customImageUrl) {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.onerror = () => res(null);
+            img.src = slot.customImageUrl;
+          } else {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 24 24" fill="none" stroke="${fin.textHex}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${slot.path}</svg>`;
+            const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => { URL.revokeObjectURL(url); res(img); };
+            img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+            img.src = url;
+          }
+        });
+
+        const icons = await Promise.all(board.slots.map(s => loadSlotIcon(s)));
+
+        if (!isCM2) {
+          // HZ2-KPCN-W: 5 Stacked Horizontal Push Buttons
+          const btnX = 32;
+          const btnW = panelW - 64;
+          const btnH = 114;
+          const gap = 14;
+          for (let i = 0; i < 5; i++) {
+            const y = 62 + i * (btnH + gap);
+            ctx.fillStyle = fin.isLight ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.06)';
+            ctx.strokeStyle = fin.isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.18)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(btnX, y, btnW, btnH, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // Side Backlit Cyan LED Pill
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.roundRect(btnX + 16, y + btnH / 2 - 16, 6, 32, 3);
+            ctx.fill();
+
+            const slot = board.slots[i];
+            if (slot) {
+              ctx.fillStyle = fin.textHex;
+              ctx.font = '700 18px "Plus Jakarta Sans", Arial, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const hasIcon = Boolean(icons[i]);
+              if (hasIcon) {
+                ctx.drawImage(icons[i], btnX + btnW / 2 - 90, y + btnH / 2 - 18, 36, 36);
+                ctx.fillText(slot.customLabel.toUpperCase(), btnX + btnW / 2 + 22, y + btnH / 2);
+              } else {
+                ctx.fillText(slot.customLabel.toUpperCase(), btnX + btnW / 2, y + btnH / 2);
+              }
+            }
+          }
+        } else {
+          // CM2: 6 Buttons (2 Columns × 3 Rows)
+          const padX = 32;
+          const gap = 16;
+          const colW = (panelW - padX * 2 - gap) / 2;
+          const rowH = 198;
+          for (let i = 0; i < 6; i++) {
+            const r = Math.floor(i / 2);
+            const c = i % 2;
+            const x = padX + c * (colW + gap);
+            const y = 62 + r * (rowH + gap);
+
+            ctx.fillStyle = fin.isLight ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.06)';
+            ctx.strokeStyle = fin.isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.18)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, colW, rowH, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // Top Cyan LED Pill
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.roundRect(x + colW / 2 - 16, y + 16, 32, 5, 2.5);
+            ctx.fill();
+
+            const slot = board.slots[i];
+            if (slot) {
+              ctx.fillStyle = fin.textHex;
+              ctx.font = '700 15.5px "Plus Jakarta Sans", Arial, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              if (icons[i]) {
+                ctx.drawImage(icons[i], x + colW / 2 - 20, y + 66, 40, 40);
+                ctx.fillText(slot.customLabel.toUpperCase(), x + colW / 2, y + 136);
+              } else {
+                ctx.fillText(slot.customLabel.toUpperCase(), x + colW / 2, y + rowH / 2 + 6);
+              }
+            }
+          }
+        }
+
+        // Caption below Keypad
+        ctx.fillStyle = '#111827';
+        ctx.font = '700 14px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`CRESTRON ${board.modelKey} • ${fin.name.toUpperCase()} • A Plus Automation`, totalW / 2, panelH + 26);
+
+        const dataUrl = off.toDataURL('image/jpeg', 0.86);
+        // Crash Protection: Immediate Offscreen Canvas RAM Cleanup
+        off.width = 0;
+        off.height = 0;
+
+        return { dataUrl, totalW, totalH };
+      }
+
+      async function buildCrestronPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        const smartDpr = $scope.savedBoards.length > 10 ? 1.8 : 2.5;
+
+        // Top Brand Header (Crestron + Managed by A Plus Automation)
+        doc.setFillColor(12, 16, 26);
+        doc.rect(0, 0, pageW, 30, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(17);
+        doc.setTextColor(255, 255, 255);
+        doc.text('CRESTRON', 14, 14);
+        doc.setFontSize(8.5);
+        doc.setTextColor(251, 191, 36);
+        doc.text('MANAGED BY A PLUS AUTOMATION', 14, 21);
+
+        doc.setFontSize(11.5);
+        doc.setTextColor(56, 189, 248);
+        doc.text('ENGRAVING SPECIFICATION', pageW - 14, 14, { align: 'right' });
+        doc.setFontSize(9);
+        doc.setTextColor(226, 232, 240);
+        doc.text(`Date: ${dateStr}  |  Total Qty: ${$scope.getTotalSavedQty()}`, pageW - 14, 21, { align: 'right' });
+
+        let curY = 40;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(17, 24, 39);
+        doc.text($scope.customerName.trim(), 14, curY);
+
+        curY += 5.5;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(75, 85, 99);
+        doc.text(($scope.siteInfo || 'A Plus Automation Project').trim(), 14, curY);
+        curY += 8;
+
+        for (let i = 0; i < $scope.savedBoards.length; i++) {
+          const board = $scope.savedBoards[i];
+          const rendered = await renderCrestronKeypadImage(board, smartDpr);
+
+          if (i > 0) {
+            doc.addPage();
+            curY = 22;
+          }
+
+          doc.setFillColor(241, 245, 249);
+          doc.roundedRect(14, curY, pageW - 28, 16, 2, 2, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(11);
+          doc.setTextColor(15, 23, 42);
+          doc.text(`${i + 1}. ${board.roomName}`, 18, curY + 6.5);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(51, 65, 85);
+          doc.text(`${board.modelLabel}  |  Color: ${board.finishName}`, 18, curY + 12.5);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(11);
+          doc.setTextColor(2, 132, 199);
+          doc.text(`Qty ${board.qty}`, pageW - 18, curY + 9.5, { align: 'right' });
+
+          curY += 20;
+          const targetW = 86;
+          const targetH = (rendered.totalH / rendered.totalW) * targetW;
+          const imgX = (pageW - targetW) / 2;
+          const imgY = Math.max(curY, curY + (pageH - 18 - curY - targetH) / 2);
+
+          doc.addImage(rendered.dataUrl, 'JPEG', imgX, imgY, targetW, targetH, undefined, 'FAST');
+        }
+
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text('Crestron Architectural Keypad Engraving Sheet • Managed by A Plus Automation.', 14, pageH - 10);
+
+        const safeName = $scope.customerName.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'client';
+        return { doc, fileName: `Crestron_APlusAutomation_${safeName}.pdf` };
+      }
+
+      $scope.openConfirmationModal = async function () {
+        if (!($scope.customerName || '').trim()) {
+          $scope.validationWarning = 'Please enter the Customer / Architect Name before confirming.';
+          return;
+        }
+        if ($scope.savedBoards.length === 0) {
+          if (!$scope.validateCurrentBoard()) return;
+          $scope.saveCurrentBoard();
+        }
+        const lastBoard = $scope.savedBoards[$scope.savedBoards.length - 1];
+        const preview = await renderCrestronKeypadImage(lastBoard, 2.0);
+        $scope.$apply(function () {
+          $scope.latestSamplePreviewUrl = preview.dataUrl;
+          $scope.confirmModalOpen = true;
+        });
+      };
+
+      $scope.downloadCrestronPDF = async function () {
+        const artifact = await buildCrestronPDF();
+        artifact.doc.save(artifact.fileName);
+      };
+
+      $scope.shareCrestronWhatsApp = async function () {
+        const artifact = await buildCrestronPDF();
+        const blob = artifact.doc.output('blob');
+        const file = new File([blob], artifact.fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: `Crestron Engraving — ${$scope.customerName}` });
+          return;
+        }
+        artifact.doc.save(artifact.fileName);
+        const msg = `Crestron Keypad Engraving Specification (Managed by A Plus Automation) — ${$scope.customerName} (${$scope.getTotalSavedQty()} Keypads)`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      };
+
+      $scope.sendCrestronEmail = async function () {
+        const artifact = await buildCrestronPDF();
+        const summaryLines = $scope.savedBoards.map((b, i) =>
+          `${i + 1}. ${b.roomName} | ${b.modelKey} (${b.finishName}) | Qty: ${b.qty}\n   Buttons: ${$scope.formatBoardButtonsSummary(b)}`
+        ).join('\n\n');
+
+        const subject = `Crestron Engraving Order (A Plus Automation) — ${$scope.customerName} (${$scope.getTotalSavedQty()} Keypads)`;
+        document.getElementById('cHiddenSubject').value = subject;
+        document.getElementById('cHiddenProject').value = `${$scope.customerName} | ${$scope.siteInfo || 'A Plus Automation'}`;
+        document.getElementById('cHiddenSummary').value = summaryLines;
+
+        try {
+          const blob = artifact.doc.output('blob');
+          const file = new File([blob], artifact.fileName, { type: 'application/pdf' });
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          document.getElementById('cHiddenPdfAttachment').files = dt.files;
+          document.getElementById('crestronSilentForm').submit();
+        } catch (e) {}
+
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=pavnithsmartsolutions@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryLines)}`;
+        window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      };
+    });
+  </script>
+</body>
+</html>
